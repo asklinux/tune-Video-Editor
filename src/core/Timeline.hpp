@@ -107,6 +107,13 @@ struct Clip {
   double cropTopPercent = 0.0;
   double cropBottomPercent = 0.0;
   double opacityPercent = 100.0;
+  std::string blendMode = "normal";
+  std::string textFontFamily = "Sans";
+  std::string textColor = "#ffffff";
+  std::string textBorderColor = "#000000";
+  double textBorderWidth = 0.0;
+  double textOpacityPercent = 100.0;
+  std::string textLayout = "straight";
   double playbackRate = 1.0;
   double volumeDb = 0.0;
   double pan = 0.0;
@@ -204,11 +211,23 @@ public:
   bool setClipRotation(const std::string &trackId, const std::string &clipId, double rotationDegrees);
   bool setClipCrop(const std::string &trackId,
                    const std::string &clipId,
-                   double leftPercent,
-                   double rightPercent,
-                   double topPercent,
-                   double bottomPercent);
+	                   double leftPercent,
+	                   double rightPercent,
+	                   double topPercent,
+	                   double bottomPercent);
   bool setClipOpacity(const std::string &trackId, const std::string &clipId, double opacityPercent);
+  bool setClipBlendMode(const std::string &trackId, const std::string &clipId, std::string blendMode);
+  bool setClipColorCorrection(const std::string &trackId,
+                              const std::string &clipId,
+                              ClipColorCorrection correction);
+  bool setClipTextStyle(const std::string &trackId,
+                        const std::string &clipId,
+                        std::string fontFamily,
+                        std::string color,
+                        std::string borderColor,
+                        double borderWidth,
+                        double opacityPercent,
+                        std::string layout);
   bool setClipPlaybackRate(const std::string &trackId, const std::string &clipId, double rate);
   bool setClipReverse(const std::string &trackId, const std::string &clipId, bool reverse);
   bool setClipAudioGain(const std::string &trackId, const std::string &clipId, double gainDb);

@@ -162,6 +162,34 @@ bool EditingSession::setClipOpacity(const std::string &trackId, const std::strin
   return project_.timeline().setClipOpacity(trackId, clipId, opacityPercent);
 }
 
+bool EditingSession::setClipBlendMode(const std::string &trackId, const std::string &clipId, std::string blendMode) {
+  return project_.timeline().setClipBlendMode(trackId, clipId, std::move(blendMode));
+}
+
+bool EditingSession::setClipColorCorrection(const std::string &trackId,
+                                            const std::string &clipId,
+                                            tune::core::ClipColorCorrection correction) {
+  return project_.timeline().setClipColorCorrection(trackId, clipId, std::move(correction));
+}
+
+bool EditingSession::setClipTextStyle(const std::string &trackId,
+                                      const std::string &clipId,
+                                      std::string fontFamily,
+                                      std::string color,
+                                      std::string borderColor,
+                                      double borderWidth,
+                                      double opacityPercent,
+                                      std::string layout) {
+  return project_.timeline().setClipTextStyle(trackId,
+                                              clipId,
+                                              std::move(fontFamily),
+                                              std::move(color),
+                                              std::move(borderColor),
+                                              borderWidth,
+                                              opacityPercent,
+                                              std::move(layout));
+}
+
 bool EditingSession::setClipPlaybackRate(const std::string &trackId, const std::string &clipId, double rate) {
   return project_.timeline().setClipPlaybackRate(trackId, clipId, rate);
 }

@@ -27,6 +27,7 @@ add_library(tune_core
   src/editor/TimelineController.cpp
   src/editor/TimelineView.cpp
   src/effects/EffectCatalog.cpp
+  src/export/ExportEngine.cpp
   src/export/ExportPreset.cpp
   src/media/MediaTypes.cpp
   src/render/RenderPlan.cpp
@@ -49,6 +50,7 @@ if(TUNE_BUILD_GTK_APP AND TUNE_GTK3_FOUND AND TUNE_GSTREAMER_FOUND)
   target_compile_definitions(tune-editor PRIVATE
     TUNE_HAS_GTK=1
     TUNE_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}"
+    TUNE_DATA_DIR="${CMAKE_INSTALL_PREFIX}/share/tune-videoeditor"
   )
 else()
   message(FATAL_ERROR "GTK 3 and GStreamer development packages are required for the GUI-only application")
@@ -69,3 +71,4 @@ endif()
 install(TARGETS tune-editor RUNTIME DESTINATION bin)
 install(DIRECTORY presets DESTINATION share/tune-videoeditor)
 install(DIRECTORY assets DESTINATION share/tune-videoeditor)
+install(FILES logo.png DESTINATION share/tune-videoeditor)

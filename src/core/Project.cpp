@@ -1,4 +1,5 @@
 #include "core/Project.hpp"
+#include "media/MediaTypes.hpp"
 
 #include <algorithm>
 #include <cctype>
@@ -98,6 +99,65 @@ ClipConnectionPlacement connectionPlacementFromName(const std::string &name) {
 
 TrackType trackTypeForClip(ClipKind kind) {
   return kind == ClipKind::Audio ? TrackType::Audio : TrackType::Video;
+}
+
+struct AssetExportInfo {
+  std::string ref;
+  bool hasVideo = false;
+  bool hasAudio = false;
+};
+
+struct LoadedAssetInfo {
+  std::string path;
+  bool hasVideo = false;
+  bool hasAudio = false;
+  bool hasExplicitVideo = false;
+  bool hasExplicitAudio = false;
+  tune::media::MediaKind inferredKind = tune::media::MediaKind::Unknown;
+};
+
+bool xmlFlag(const std::string &value, bool fallback = false) {
+  if (value.empty()) {
+    return fallback;
+  }
+  return value == "1" || value == "true" || value == "yes";
+}
+
+void mergeClipMediaFlags(AssetExportInfo &asset, const Clip &clip) {
+  switch (clip.kind) {
+  case ClipKind::Audio:
+    asset.hasAudio = true;
+    break;
+  case ClipKind::Image:
+  case ClipKind::Text:
+  case ClipKind::Subtitle:
+  case ClipKind::Adjustment:
+    asset.hasVideo = true;
+    break;
+  case ClipKind::Gap:
+    break;
+  case ClipKind::Video:
+    asset.hasVideo = true;
+    asset.hasAudio = true;
+    break;
+  }
+
+  if (clip.mediaPath.has_value()) {
+    switch (tune::media::guessMediaKind(*clip.mediaPath)) {
+    case tune::media::MediaKind::Video:
+      asset.hasVideo = true;
+      break;
+    case tune::media::MediaKind::Audio:
+      asset.hasAudio = true;
+      break;
+    case tune::media::MediaKind::Image:
+      asset.hasVideo = true;
+      break;
+    case tune::media::MediaKind::Subtitle:
+    case tune::media::MediaKind::Unknown:
+      break;
+    }
+  }
 }
 
 std::string xmlEscape(const std::string &value) {
@@ -212,6 +272,30 @@ std::string doubleValue(double number, int precision = 3) {
   std::ostringstream value;
   value << std::fixed << std::setprecision(precision) << number;
   return value.str();
+}
+
+std::string fcpxmlColorValue(const std::string &hexColor, double opacityPercent) {
+  int red = 255;
+  int green = 255;
+  int blue = 255;
+  if (hexColor.size() == 7 && hexColor.front() == '#') {
+    const int r1 = hexValue(hexColor[1]);
+    const int r2 = hexValue(hexColor[2]);
+    const int g1 = hexValue(hexColor[3]);
+    const int g2 = hexValue(hexColor[4]);
+    const int b1 = hexValue(hexColor[5]);
+    const int b2 = hexValue(hexColor[6]);
+    if (r1 >= 0 && r2 >= 0 && g1 >= 0 && g2 >= 0 && b1 >= 0 && b2 >= 0) {
+      red = r1 * 16 + r2;
+      green = g1 * 16 + g2;
+      blue = b1 * 16 + b2;
+    }
+  }
+  const double opacity = std::clamp(opacityPercent / 100.0, 0.0, 1.0);
+  return doubleValue(static_cast<double>(red) / 255.0, 4) + " " +
+         doubleValue(static_cast<double>(green) / 255.0, 4) + " " +
+         doubleValue(static_cast<double>(blue) / 255.0, 4) + " " +
+         doubleValue(opacity, 4);
 }
 
 std::string gainValue(double gainDb) {
@@ -611,6 +695,13 @@ void writeClipMetadata(std::ostream &out, const Clip &clip, const std::string &i
   out << indent << "  <md key=\"com.tune.cropTopPercent\" value=\"" << doubleValue(clip.cropTopPercent) << "\"/>\n";
   out << indent << "  <md key=\"com.tune.cropBottomPercent\" value=\"" << doubleValue(clip.cropBottomPercent) << "\"/>\n";
   out << indent << "  <md key=\"com.tune.opacityPercent\" value=\"" << doubleValue(clip.opacityPercent) << "\"/>\n";
+  out << indent << "  <md key=\"com.tune.blendMode\" value=\"" << xmlEscape(clip.blendMode) << "\"/>\n";
+  out << indent << "  <md key=\"com.tune.text.fontFamily\" value=\"" << xmlEscape(clip.textFontFamily) << "\"/>\n";
+  out << indent << "  <md key=\"com.tune.text.color\" value=\"" << xmlEscape(clip.textColor) << "\"/>\n";
+  out << indent << "  <md key=\"com.tune.text.borderColor\" value=\"" << xmlEscape(clip.textBorderColor) << "\"/>\n";
+  out << indent << "  <md key=\"com.tune.text.borderWidth\" value=\"" << doubleValue(clip.textBorderWidth) << "\"/>\n";
+  out << indent << "  <md key=\"com.tune.text.opacityPercent\" value=\"" << doubleValue(clip.textOpacityPercent) << "\"/>\n";
+  out << indent << "  <md key=\"com.tune.text.layout\" value=\"" << xmlEscape(clip.textLayout) << "\"/>\n";
   out << indent << "  <md key=\"com.tune.playbackRate\" value=\"" << doubleValue(clip.playbackRate, 4) << "\"/>\n";
   out << indent << "  <md key=\"com.tune.volumeDb\" value=\"" << gainValue(clip.volumeDb) << "\"/>\n";
   out << indent << "  <md key=\"com.tune.pan\" value=\"" << doubleValue(clip.pan) << "\"/>\n";
@@ -639,6 +730,9 @@ void writeClipMetadata(std::ostream &out, const Clip &clip, const std::string &i
   out << indent << "  <md key=\"com.tune.color.saturation\" value=\"" << doubleValue(clip.colorCorrection.saturation) << "\"/>\n";
   out << indent << "  <md key=\"com.tune.color.temperature\" value=\"" << doubleValue(clip.colorCorrection.temperature) << "\"/>\n";
   out << indent << "  <md key=\"com.tune.color.tint\" value=\"" << doubleValue(clip.colorCorrection.tint) << "\"/>\n";
+  out << indent << "  <md key=\"com.tune.color.highlights\" value=\"" << doubleValue(clip.colorCorrection.highlights) << "\"/>\n";
+  out << indent << "  <md key=\"com.tune.color.midtones\" value=\"" << doubleValue(clip.colorCorrection.midtones) << "\"/>\n";
+  out << indent << "  <md key=\"com.tune.color.shadows\" value=\"" << doubleValue(clip.colorCorrection.shadows) << "\"/>\n";
   if (!clip.colorCorrection.lutId.empty()) {
     out << indent << "  <md key=\"com.tune.color.lutId\" value=\"" << xmlEscape(clip.colorCorrection.lutId) << "\"/>\n";
   }
@@ -742,14 +836,18 @@ void Project::saveDraft(const std::filesystem::path &path) const {
   const auto &rate = settings_.frameRate;
   const auto duration = std::max<std::int64_t>(timeline_.duration().frames(), 1);
 
-  std::map<std::string, std::string> assetRefs;
+  std::map<std::string, AssetExportInfo> assetRefs;
   std::map<std::string, std::string> effectRefs;
   int nextResource = 2;
 
   for (const auto &track : timeline_.tracks()) {
     for (const auto &clip : track.clips) {
-      if (clip.mediaPath.has_value() && assetRefs.find(*clip.mediaPath) == assetRefs.end()) {
-        assetRefs[*clip.mediaPath] = "r" + std::to_string(nextResource++);
+      if (clip.mediaPath.has_value()) {
+        auto &asset = assetRefs[*clip.mediaPath];
+        if (asset.ref.empty()) {
+          asset.ref = "r" + std::to_string(nextResource++);
+        }
+        mergeClipMediaFlags(asset, clip);
       }
       for (const auto &effectId : clip.effectIds) {
         if (effectRefs.find(effectId) == effectRefs.end()) {
@@ -768,12 +866,13 @@ void Project::saveDraft(const std::filesystem::path &path) const {
       << settings_.width << "\" height=\"" << settings_.height
       << "\" colorSpace=\"1-1-1 (Rec. 709)\"/>\n";
 
-  for (const auto &[mediaPath, ref] : assetRefs) {
+  for (const auto &[mediaPath, asset] : assetRefs) {
     const std::filesystem::path fsPath(mediaPath);
-    out << "    <asset id=\"" << ref << "\" name=\"" << xmlEscape(fsPath.filename().string())
+    out << "    <asset id=\"" << asset.ref << "\" name=\"" << xmlEscape(fsPath.filename().string())
         << "\" src=\"" << xmlEscape(fileUriFromPath(mediaPath))
         << "\" start=\"0s\" duration=\"" << fcpxmlTime(duration, rate)
-        << "\" hasVideo=\"1\" hasAudio=\"1\"/>\n";
+        << "\" hasVideo=\"" << (asset.hasVideo ? "1" : "0")
+        << "\" hasAudio=\"" << (asset.hasAudio ? "1" : "0") << "\"/>\n";
   }
 
   for (const auto &[effectId, ref] : effectRefs) {
@@ -822,7 +921,14 @@ void Project::saveDraft(const std::filesystem::path &path) const {
             << doubleValue(clip.rotationDegrees) << "\"/>\n";
         out << "              <text><text-style ref=\"ts1\">" << xmlEscape(clip.name)
             << "</text-style></text>\n";
-        out << "              <text-style-def id=\"ts1\"><text-style font=\"Helvetica\" fontSize=\"72\" fontColor=\"1 1 1 1\"/></text-style-def>\n";
+        out << "              <text-style-def id=\"ts1\"><text-style font=\"" << xmlEscape(clip.textFontFamily)
+            << "\" fontSize=\"" << doubleValue(clip.scalePercent)
+            << "\" fontColor=\"" << fcpxmlColorValue(clip.textColor, clip.textOpacityPercent) << "\"";
+        if (clip.textBorderWidth > 0.0) {
+          out << " strokeColor=\"" << fcpxmlColorValue(clip.textBorderColor, clip.textOpacityPercent)
+              << "\" strokeWidth=\"" << doubleValue(clip.textBorderWidth) << "\"";
+        }
+        out << "/></text-style-def>\n";
         writeClipMetadata(out, clip, "              ");
         for (const auto &effectId : clip.effectIds) {
           out << "              <filter-video ref=\"" << effectRefs.at(effectId)
@@ -834,7 +940,7 @@ void Project::saveDraft(const std::filesystem::path &path) const {
 
       out << "            <asset-clip name=\"" << xmlEscape(clip.name) << "\"";
       if (clip.mediaPath.has_value()) {
-        out << " ref=\"" << assetRefs.at(*clip.mediaPath) << "\"";
+        out << " ref=\"" << assetRefs.at(*clip.mediaPath).ref << "\"";
       }
       out << " lane=\"" << lane
           << "\" offset=\"" << fcpxmlTime(clip.start.frame(), rate)
@@ -921,12 +1027,29 @@ Project Project::loadDraft(const std::filesystem::path &path) {
     }
   }
 
-  std::unordered_map<std::string, std::string> assetPaths;
+  std::unordered_map<std::string, LoadedAssetInfo> assets;
   for (const auto &attrs : tagAttrsList(text, "asset")) {
     const auto id = attrValue(attrs, "id");
     const auto src = attrValue(attrs, "src");
     if (!id.empty() && !src.empty()) {
-      assetPaths[id] = pathFromFileUri(src);
+      LoadedAssetInfo asset;
+      asset.path = pathFromFileUri(src);
+      asset.inferredKind = tune::media::guessMediaKind(asset.path);
+      const auto hasVideo = attrValue(attrs, "hasVideo");
+      const auto hasAudio = attrValue(attrs, "hasAudio");
+      asset.hasExplicitVideo = !hasVideo.empty();
+      asset.hasExplicitAudio = !hasAudio.empty();
+      asset.hasVideo = xmlFlag(hasVideo);
+      asset.hasAudio = xmlFlag(hasAudio);
+      if (!asset.hasExplicitVideo &&
+          (asset.inferredKind == tune::media::MediaKind::Video ||
+           asset.inferredKind == tune::media::MediaKind::Image)) {
+        asset.hasVideo = true;
+      }
+      if (!asset.hasExplicitAudio && asset.inferredKind == tune::media::MediaKind::Audio) {
+        asset.hasAudio = true;
+      }
+      assets[id] = std::move(asset);
     }
   }
 
@@ -964,8 +1087,9 @@ Project Project::loadDraft(const std::filesystem::path &path) {
   for (const auto &element : spineElements(text)) {
     Clip clip;
     clip.name = attrValue(element.attrs, "name", element.tag == "title" ? "Title" : "Clip");
+    const auto savedKind = metadataString(element.body, "com.tune.kind");
     clip.kind = element.tag == "title" ? ClipKind::Text
-                                        : clipKindFromName(metadataString(element.body, "com.tune.kind", "video"));
+                                        : clipKindFromName(savedKind.empty() ? std::string("video") : savedKind);
     clip.start = FrameTime(framesFromFcpxmlTime(attrValue(element.attrs, "offset"), settings.frameRate, 0));
     clip.duration = FrameDuration(std::max<std::int64_t>(
         1, framesFromFcpxmlTime(attrValue(element.attrs, "duration"), settings.frameRate, 1)));
@@ -976,19 +1100,28 @@ Project Project::loadDraft(const std::filesystem::path &path) {
         static_cast<std::int64_t>(metadataDouble(element.body, "com.tune.sourceOut", clip.sourceIn.frame() + clip.duration.frames()))));
     clip.sourceMediaDurationFrames = std::max<std::int64_t>(
         0, static_cast<std::int64_t>(metadataDouble(element.body, "com.tune.sourceMediaDurationFrames", 0.0)));
+    const auto ref = attrValue(element.attrs, "ref");
+    const auto asset = assets.find(ref);
+    if (asset != assets.end()) {
+      clip.mediaPath = asset->second.path;
+    }
+
+    if (element.tag == "asset-clip" && savedKind.empty() && asset != assets.end()) {
+      if (asset->second.inferredKind == tune::media::MediaKind::Audio ||
+          (asset->second.hasAudio && !asset->second.hasVideo)) {
+        clip.kind = ClipKind::Audio;
+      } else if (asset->second.inferredKind == tune::media::MediaKind::Image) {
+        clip.kind = ClipKind::Image;
+      } else if (asset->second.inferredKind == tune::media::MediaKind::Subtitle) {
+        clip.kind = ClipKind::Subtitle;
+      } else if (asset->second.hasVideo) {
+        clip.kind = ClipKind::Video;
+      }
+    }
+
     clip.enabled = metadataBool(element.body, "com.tune.enabled", true);
     clip.videoEnabled = metadataBool(element.body, "com.tune.videoEnabled", clip.kind != ClipKind::Audio);
     clip.audioEnabled = metadataBool(element.body, "com.tune.audioEnabled", clip.kind == ClipKind::Audio || clip.kind == ClipKind::Video);
-
-    const auto ref = attrValue(element.attrs, "ref");
-    const auto assetPath = assetPaths.find(ref);
-    if (assetPath != assetPaths.end()) {
-      clip.mediaPath = assetPath->second;
-    }
-
-    if (element.tag == "asset-clip" && attrValue(element.attrs, "audioRole").size() > 0) {
-      clip.kind = ClipKind::Audio;
-    }
 
     clip.effectIds = filterEffectIds(element.body, effectNames);
     clip.scalePercent = scaleFromBody(element.body);
@@ -1010,6 +1143,14 @@ Project Project::loadDraft(const std::filesystem::path &path) {
     clip.cropTopPercent = metadataDouble(element.body, "com.tune.cropTopPercent", attrDouble(cropAttrs, "top", 0.0));
     clip.cropBottomPercent = metadataDouble(element.body, "com.tune.cropBottomPercent", attrDouble(cropAttrs, "bottom", 0.0));
     clip.opacityPercent = std::clamp(metadataDouble(element.body, "com.tune.opacityPercent", 100.0), 0.0, 100.0);
+    clip.blendMode = metadataString(element.body, "com.tune.blendMode", "normal");
+    const auto textStyleAttrs = firstTagAttrs(element.body, "text-style");
+    clip.textFontFamily = metadataString(element.body, "com.tune.text.fontFamily", attrValue(textStyleAttrs, "font", "Sans"));
+    clip.textColor = metadataString(element.body, "com.tune.text.color", "#ffffff");
+    clip.textBorderColor = metadataString(element.body, "com.tune.text.borderColor", "#000000");
+    clip.textBorderWidth = std::clamp(metadataDouble(element.body, "com.tune.text.borderWidth", 0.0), 0.0, 24.0);
+    clip.textOpacityPercent = std::clamp(metadataDouble(element.body, "com.tune.text.opacityPercent", 100.0), 0.0, 100.0);
+    clip.textLayout = metadataString(element.body, "com.tune.text.layout", "straight");
     clip.playbackRate = std::clamp(metadataDouble(element.body, "com.tune.playbackRate", 1.0), 0.05, 16.0);
     clip.reverse = metadataBool(element.body, "com.tune.reverse", false);
     clip.audioFadeInFrames = static_cast<std::int64_t>(
@@ -1032,6 +1173,9 @@ Project Project::loadDraft(const std::filesystem::path &path) {
     clip.colorCorrection.saturation = metadataDouble(element.body, "com.tune.color.saturation", 1.0);
     clip.colorCorrection.temperature = metadataDouble(element.body, "com.tune.color.temperature", 0.0);
     clip.colorCorrection.tint = metadataDouble(element.body, "com.tune.color.tint", 0.0);
+    clip.colorCorrection.highlights = metadataDouble(element.body, "com.tune.color.highlights", 0.0);
+    clip.colorCorrection.midtones = metadataDouble(element.body, "com.tune.color.midtones", 0.0);
+    clip.colorCorrection.shadows = metadataDouble(element.body, "com.tune.color.shadows", 0.0);
     clip.colorCorrection.lutId = metadataString(element.body, "com.tune.color.lutId");
     for (const auto &value : metadataValues(element.body, "com.tune.keyframe")) {
       if (auto keyframe = keyframeFromValue(value)) {

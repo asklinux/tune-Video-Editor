@@ -334,6 +334,64 @@ bool Timeline::setClipOpacity(const std::string &trackId, const std::string &cli
   return true;
 }
 
+bool Timeline::setClipBlendMode(const std::string &trackId, const std::string &clipId, std::string blendMode) {
+  auto *clip = findClip(trackId, clipId);
+  if (clip == nullptr || clip->locked) {
+    return false;
+  }
+
+  static const std::vector<std::string> supportedModes = {
+      "normal", "multiply", "screen", "overlay", "darken", "lighten",
+      "addition", "difference", "exclusion", "softlight", "hardlight"};
+  if (std::find(supportedModes.begin(), supportedModes.end(), blendMode) == supportedModes.end()) {
+    blendMode = "normal";
+  }
+  clip->blendMode = std::move(blendMode);
+  return true;
+}
+
+bool Timeline::setClipColorCorrection(const std::string &trackId,
+                                      const std::string &clipId,
+                                      ClipColorCorrection correction) {
+  auto *clip = findClip(trackId, clipId);
+  if (clip == nullptr || clip->locked) {
+    return false;
+  }
+
+  correction.exposure = std::clamp(correction.exposure, -5.0, 5.0);
+  correction.contrast = std::clamp(correction.contrast, -100.0, 100.0);
+  correction.saturation = std::clamp(correction.saturation, 0.0, 4.0);
+  correction.temperature = std::clamp(correction.temperature, -100.0, 100.0);
+  correction.tint = std::clamp(correction.tint, -100.0, 100.0);
+  correction.highlights = std::clamp(correction.highlights, -100.0, 100.0);
+  correction.midtones = std::clamp(correction.midtones, -100.0, 100.0);
+  correction.shadows = std::clamp(correction.shadows, -100.0, 100.0);
+  clip->colorCorrection = std::move(correction);
+  return true;
+}
+
+bool Timeline::setClipTextStyle(const std::string &trackId,
+                                const std::string &clipId,
+                                std::string fontFamily,
+                                std::string color,
+                                std::string borderColor,
+                                double borderWidth,
+                                double opacityPercent,
+                                std::string layout) {
+  auto *clip = findClip(trackId, clipId);
+  if (clip == nullptr || clip->locked) {
+    return false;
+  }
+
+  clip->textFontFamily = fontFamily.empty() ? "Sans" : std::move(fontFamily);
+  clip->textColor = color.empty() ? "#ffffff" : std::move(color);
+  clip->textBorderColor = borderColor.empty() ? "#000000" : std::move(borderColor);
+  clip->textBorderWidth = std::clamp(borderWidth, 0.0, 24.0);
+  clip->textOpacityPercent = std::clamp(opacityPercent, 0.0, 100.0);
+  clip->textLayout = layout.empty() ? "straight" : std::move(layout);
+  return true;
+}
+
 bool Timeline::setClipPlaybackRate(const std::string &trackId, const std::string &clipId, double rate) {
   auto *clip = findClip(trackId, clipId);
   if (clip == nullptr || clip->locked) {

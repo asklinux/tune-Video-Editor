@@ -50,6 +50,18 @@ public:
                    double topPercent,
                    double bottomPercent);
   bool setClipOpacity(const std::string &trackId, const std::string &clipId, double opacityPercent);
+  bool setClipBlendMode(const std::string &trackId, const std::string &clipId, std::string blendMode);
+  bool setClipColorCorrection(const std::string &trackId,
+                              const std::string &clipId,
+                              tune::core::ClipColorCorrection correction);
+  bool setClipTextStyle(const std::string &trackId,
+                        const std::string &clipId,
+                        std::string fontFamily,
+                        std::string color,
+                        std::string borderColor,
+                        double borderWidth,
+                        double opacityPercent,
+                        std::string layout);
   bool setClipPlaybackRate(const std::string &trackId, const std::string &clipId, double rate);
   bool setClipReverse(const std::string &trackId, const std::string &clipId, bool reverse);
   bool setClipAudioGain(const std::string &trackId, const std::string &clipId, double gainDb);

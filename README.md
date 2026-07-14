@@ -2,6 +2,12 @@
 
 Developed by Tunnelbiz Studio Sdn Bhd.
 
+<p align="center">
+  <img src="logo.png" alt="Tune Video Editor logo" width="140">
+</p>
+
+![Tune Video Editor GUI screenshot](docs/images/tune-editor-screenshot.png)
+
 Foundation awal untuk sistem video editor C++ di Linux berdasarkan draf dalam `agent.md`.
 
 ## Status Semasa
@@ -19,6 +25,10 @@ Yang sudah dibina:
 - Media browser ada menu klik kanan untuk Import Media, Add To Timeline, Preview, Remove From Library, Reveal In Folder, Copy Path, dan Clear Preview Cache.
 - Preview viewer kini main dari playhead timeline dan ikut clip playable di timeline.
 - Still image (`png`, `jpg`, `tiff`, dan lain-lain) dipreview melalui GTK pixbuf dalam Viewer, bukan melalui GStreamer video sink, supaya image clip tidak mencetuskan error frame mapping.
+- Text/title dan subtitle clip dipaparkan sebagai teks sahaja dalam Viewer, boleh diedit dan digerakkan terus di Viewer, dan overlay transparent di atas video/image layer bawah.
+- Dalam Viewer, text/title boleh digerakkan dengan drag mouse; cursor bertukar kepada ikon move, dan double-click mengaktifkan edit text.
+- Panel kanan Viewer kini menjadi Editor/Inspector ber-tab: video clip ada Video, Audio dan Info; image clip ada Video dan Info; text/subtitle clip ada Text sahaja.
+- Transform/crop/opacity/rotation pada video clip kini dipakai terus pada preview Viewer untuk clip yang dipilih di timeline.
 - Bila playhead line digerakkan pada timeline/ruler atau dekat garis playhead di atas clip, viewer akan accurate seek dan paparkan frame pada kedudukan itu.
 - Timeline video/image clip kini paparkan thumbnail frame dalam clip; tile di bawah playhead akan ikut frame semasa yang sedang dimainkan.
 - Timeline audio clip kini paparkan waveform dan garis gain; drag garis gain pada audio clip untuk laras volume clip.

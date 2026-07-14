@@ -124,7 +124,15 @@ bool TimelineController::bladeClip(const std::string &clipId, tune::core::FrameT
 
 bool TimelineController::trimStart(const std::string &clipId, std::int64_t deltaFrames) {
   return run("Trim Clip Start", [&](tune::core::TimelineModel &model) {
-    return tune::core::TrimEngine(model).rippleTrimStart(clipId, deltaFrames);
+    auto *track = model.findTrackContainingClip(clipId);
+    if (track == nullptr) {
+      return false;
+    }
+    const bool changed = model.timeline().trimClipStart(track->id, clipId, deltaFrames);
+    if (changed) {
+      model.sortTrack(*track);
+    }
+    return changed;
   });
 }
 
