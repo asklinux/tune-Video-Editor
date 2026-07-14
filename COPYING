@@ -1,0 +1,19 @@
+Tune Video Editor is licensed under GPL-3.0-or-later.
+
+This repository is being developed as GPL-compatible software. The application
+shows GPL license information to users through Help > GPL License.
+
+Architectural references:
+
+- Kdenlive: GPL-3.0-only OR LicenseRef-KDE-Accepted-GPL
+- Shotcut: GPL-3.0-or-later
+- MLT Framework: GPL/LGPL components depending on module
+
+GTK and GStreamer are used by the current GUI/preview implementation under
+their respective free software licenses.
+
+Font Awesome Free SVG icons are bundled under CC BY 4.0. See NOTICE.md.
+
+For redistribution, include the full GNU General Public License version 3 text
+from https://www.gnu.org/licenses/gpl-3.0.txt or the system package license
+directory used by the target Linux distribution.

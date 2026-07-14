@@ -1,0 +1,98 @@
+{
+  "presets": [
+    {
+      "id": "h264-1080p",
+      "name": "H.264 MP4 1080p",
+      "container": "mp4",
+      "videoCodec": "h264",
+      "audioCodec": "aac",
+      "width": 1920,
+      "height": 1080,
+      "videoBitrateKbps": 12000,
+      "audioBitrateKbps": 320,
+      "hardwareEncodingPreferred": true
+    },
+    {
+      "id": "h264-4k",
+      "name": "H.264 MP4 4K",
+      "container": "mp4",
+      "videoCodec": "h264",
+      "audioCodec": "aac",
+      "width": 3840,
+      "height": 2160,
+      "videoBitrateKbps": 45000,
+      "audioBitrateKbps": 320,
+      "hardwareEncodingPreferred": true
+    },
+    {
+      "id": "h265-4k",
+      "name": "H.265 MP4 4K",
+      "container": "mp4",
+      "videoCodec": "hevc",
+      "audioCodec": "aac",
+      "width": 3840,
+      "height": 2160,
+      "videoBitrateKbps": 35000,
+      "audioBitrateKbps": 320,
+      "hardwareEncodingPreferred": true
+    },
+    {
+      "id": "h265-mov-4k",
+      "name": "H.265 MOV 4K",
+      "container": "mov",
+      "videoCodec": "hevc",
+      "audioCodec": "aac",
+      "width": 3840,
+      "height": 2160,
+      "videoBitrateKbps": 35000,
+      "audioBitrateKbps": 320,
+      "hardwareEncodingPreferred": true
+    },
+    {
+      "id": "av1-4k",
+      "name": "AV1 MP4 4K",
+      "container": "mp4",
+      "videoCodec": "av1",
+      "audioCodec": "opus",
+      "width": 3840,
+      "height": 2160,
+      "videoBitrateKbps": 24000,
+      "audioBitrateKbps": 256,
+      "hardwareEncodingPreferred": true
+    },
+    {
+      "id": "av1-mkv-4k",
+      "name": "AV1 MKV 4K",
+      "container": "mkv",
+      "videoCodec": "av1",
+      "audioCodec": "opus",
+      "width": 3840,
+      "height": 2160,
+      "videoBitrateKbps": 24000,
+      "audioBitrateKbps": 256,
+      "hardwareEncodingPreferred": true
+    },
+    {
+      "id": "av1-webm-1440p",
+      "name": "AV1 WebM 1440p",
+      "container": "webm",
+      "videoCodec": "av1",
+      "audioCodec": "opus",
+      "width": 2560,
+      "height": 1440,
+      "videoBitrateKbps": 14000,
+      "audioBitrateKbps": 192,
+      "hardwareEncodingPreferred": true
+    },
+    {
+      "id": "prores-422",
+      "name": "ProRes 422 MOV",
+      "container": "mov",
+      "videoCodec": "prores_ks",
+      "audioCodec": "pcm_s24le",
+      "width": 3840,
+      "height": 2160,
+      "hardwareEncodingPreferred": false
+    }
+  ]
+}

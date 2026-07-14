@@ -1,0 +1,9 @@
+build/
+cmake-build-*/
+.env
+.env.*
+*.log
+*.user
+*.swp
+*.swo
+compile_commands.json

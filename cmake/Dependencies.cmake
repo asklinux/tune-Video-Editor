@@ -1,0 +1,85 @@
+include_guard(GLOBAL)
+
+find_package(PkgConfig QUIET)
+
+set(TUNE_DEP_REPORT "${CMAKE_BINARY_DIR}/dependency-report.txt")
+file(WRITE "${TUNE_DEP_REPORT}" "Tune Video Editor dependency report\n")
+file(APPEND "${TUNE_DEP_REPORT}" "===================================\n\n")
+
+function(tune_report_dependency NAME FOUND DETAIL REQUIRED)
+  if(FOUND)
+    set(STATUS_TEXT "FOUND")
+  elseif(REQUIRED)
+    set(STATUS_TEXT "MISSING REQUIRED")
+  else()
+    set(STATUS_TEXT "missing optional")
+  endif()
+
+  file(APPEND "${TUNE_DEP_REPORT}" "${NAME}: ${STATUS_TEXT}")
+  if(DETAIL)
+    file(APPEND "${TUNE_DEP_REPORT}" " (${DETAIL})")
+  endif()
+  file(APPEND "${TUNE_DEP_REPORT}" "\n")
+
+  if(REQUIRED AND NOT FOUND)
+    message(FATAL_ERROR "Required dependency missing: ${NAME}. See ${TUNE_DEP_REPORT}")
+  endif()
+endfunction()
+
+function(tune_pkg_dependency DISPLAY_NAME PKG_NAME REQUIRED)
+  string(MAKE_C_IDENTIFIER "${PKG_NAME}" PKG_PREFIX)
+  if(PkgConfig_FOUND)
+    pkg_check_modules("TUNE_${PKG_PREFIX}" QUIET "${PKG_NAME}")
+    set(_found "${TUNE_${PKG_PREFIX}_FOUND}")
+    set(_version "${TUNE_${PKG_PREFIX}_VERSION}")
+  else()
+    set(_found FALSE)
+    set(_version "pkg-config unavailable")
+  endif()
+
+  tune_report_dependency("${DISPLAY_NAME}" "${_found}" "${_version}" "${REQUIRED}")
+endfunction()
+
+tune_report_dependency("CMake" TRUE "${CMAKE_VERSION}" TRUE)
+tune_report_dependency("C++ compiler" TRUE "${CMAKE_CXX_COMPILER_ID} ${CMAKE_CXX_COMPILER_VERSION}" TRUE)
+
+tune_pkg_dependency("Vulkan loader" "vulkan" FALSE)
+tune_pkg_dependency("FFmpeg libavformat" "libavformat" "${TUNE_REQUIRE_PRO_DEPS}")
+tune_pkg_dependency("FFmpeg libavcodec" "libavcodec" "${TUNE_REQUIRE_PRO_DEPS}")
+tune_pkg_dependency("FFmpeg libavutil" "libavutil" "${TUNE_REQUIRE_PRO_DEPS}")
+tune_pkg_dependency("FFmpeg libavfilter" "libavfilter" FALSE)
+tune_pkg_dependency("FFmpeg libswscale" "libswscale" FALSE)
+tune_pkg_dependency("FFmpeg libswresample" "libswresample" FALSE)
+tune_pkg_dependency("libplacebo" "libplacebo" FALSE)
+tune_pkg_dependency("FreeType" "freetype2" FALSE)
+tune_pkg_dependency("HarfBuzz" "harfbuzz" FALSE)
+tune_pkg_dependency("Fontconfig" "fontconfig" FALSE)
+tune_pkg_dependency("SQLite" "sqlite3" FALSE)
+tune_pkg_dependency("PipeWire" "libpipewire-0.3" FALSE)
+tune_pkg_dependency("ALSA" "alsa" FALSE)
+tune_pkg_dependency("JACK" "jack" FALSE)
+tune_pkg_dependency("OpenColorIO" "OpenColorIO" FALSE)
+tune_pkg_dependency("OpenImageIO" "OpenImageIO" FALSE)
+tune_pkg_dependency("OpenEXR" "OpenEXR" FALSE)
+tune_pkg_dependency("libsndfile" "sndfile" FALSE)
+tune_pkg_dependency("libsamplerate" "samplerate" FALSE)
+tune_pkg_dependency("soxr" "soxr" FALSE)
+tune_pkg_dependency("libebur128" "libebur128" FALSE)
+tune_pkg_dependency("MLT Framework" "mlt-framework" FALSE)
+tune_pkg_dependency("MLT++" "mlt++" FALSE)
+
+if(PkgConfig_FOUND)
+  pkg_check_modules(GTK3 QUIET IMPORTED_TARGET gtk+-3.0)
+  pkg_check_modules(GSTREAMER QUIET IMPORTED_TARGET
+    gstreamer-1.0
+    gstreamer-video-1.0
+    gstreamer-pbutils-1.0
+  )
+endif()
+tune_report_dependency("GTK 3" "${GTK3_FOUND}" "${GTK3_VERSION}" FALSE)
+tune_report_dependency("GStreamer" "${GSTREAMER_FOUND}" "${GSTREAMER_VERSION}" FALSE)
+
+set(TUNE_GTK3_FOUND "${GTK3_FOUND}" CACHE BOOL "GTK 3 development files are available")
+set(TUNE_GSTREAMER_FOUND "${GSTREAMER_FOUND}" CACHE BOOL "GStreamer development files are available")
+
+message(STATUS "Dependency report written to ${TUNE_DEP_REPORT}")
