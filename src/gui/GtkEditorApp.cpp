@@ -4308,6 +4308,7 @@ void onLicense(GtkWidget *, gpointer userData) {
   gtk_message_dialog_format_secondary_text(
       GTK_MESSAGE_DIALOG(dialog),
       "License: GPL-3.0-or-later.\n\n"
+      "Developed by Tunnelbiz Studio Sdn Bhd.\n\n"
       "This application is being built as GPL-compatible software and may integrate GPL media technology such as MLT. "
       "Kdenlive and Shotcut were studied as architectural references for timeline commands, effect stacks, media bins, "
       "jobs, and shortcut management. Their source code remains under its original GPL notices.\n\n"
@@ -6422,7 +6423,7 @@ GtkWidget *buildWindow(AppState *state) {
   gtk_widget_set_margin_end(statusBar, 6);
   gtk_widget_set_margin_top(statusBar, 3);
   gtk_widget_set_margin_bottom(statusBar, 3);
-  state->statusLabel = gtk_label_new("Ready. GPL-3.0-or-later.");
+  state->statusLabel = gtk_label_new("Ready. GPL-3.0-or-later. Developed by Tunnelbiz Studio Sdn Bhd.");
   gtk_label_set_xalign(GTK_LABEL(state->statusLabel), 0.0F);
   gtk_label_set_ellipsize(GTK_LABEL(state->statusLabel), PANGO_ELLIPSIZE_END);
   gtk_label_set_single_line_mode(GTK_LABEL(state->statusLabel), TRUE);

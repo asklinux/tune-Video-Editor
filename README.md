@@ -1,5 +1,7 @@
 # Tune Video Editor
 
+Developed by Tunnelbiz Studio Sdn Bhd.
+
 Foundation awal untuk sistem video editor C++ di Linux berdasarkan draf dalam `agent.md`.
 
 ## Status Semasa

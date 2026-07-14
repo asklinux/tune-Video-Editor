@@ -1,5 +1,9 @@
 # Third-Party Notices
 
+## Project Attribution
+
+Tune Video Editor is developed by Tunnelbiz Studio Sdn Bhd.
+
 ## Font Awesome Free
 
 This project bundles a small subset of Font Awesome Free SVG icons.
